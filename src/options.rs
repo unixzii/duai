@@ -1,5 +1,8 @@
 use clap_complete::Shell;
-use dua::ByteFormat as LibraryByteFormat;
+use dua::{
+    snapshot::{DiffSort, ExploreKind, ExploreSort},
+    ByteFormat as LibraryByteFormat,
+};
 use std::path::PathBuf;
 
 #[derive(PartialEq, Eq, Debug, Clone, Copy, clap::ValueEnum)]
@@ -123,6 +126,81 @@ pub enum Command {
         /// One or more input files or directories. If unset, we will use all entries in the current working directory.
         #[clap(value_parser)]
         input: Vec<PathBuf>,
+    },
+    /// Record a directory tree for later, offline analysis
+    Snapshot {
+        /// Directory to record
+        #[clap(value_parser)]
+        path: PathBuf,
+        /// SQLite snapshot database to create or append to
+        #[clap(long, short)]
+        output: PathBuf,
+        /// Replace the entire database and its history if it already exists
+        #[clap(long)]
+        force: bool,
+    },
+    /// List the captures stored in a snapshot database
+    Snapshots {
+        /// SQLite snapshot database to inspect
+        #[clap(value_parser)]
+        database: PathBuf,
+    },
+    /// Query a previously recorded snapshot
+    Explore {
+        /// SQLite snapshot database to query
+        #[clap(value_parser)]
+        database: PathBuf,
+        /// Path relative to the snapshot root
+        #[clap(default_value = ".")]
+        path: String,
+        /// Snapshot ID to query; defaults to the latest
+        #[clap(long)]
+        snapshot_id: Option<i64>,
+        /// Only return entries at least this many bytes in size
+        #[clap(long, default_value_t = 0)]
+        min_size: u128,
+        /// Only return entries of this kind
+        #[clap(long, value_enum, default_value_t = ExploreKind::All)]
+        kind: ExploreKind,
+        /// Field used to sort results
+        #[clap(long, value_enum, default_value_t = ExploreSort::Size)]
+        sort: ExploreSort,
+        /// Reverse the default sort order (size and modified descending, name ascending)
+        #[clap(long)]
+        reverse: bool,
+        /// Maximum number of entries to return; 0 means unlimited
+        #[clap(long, default_value_t = 50)]
+        limit: usize,
+    },
+    /// Compare disk usage between two captures in a snapshot database
+    Diff {
+        /// SQLite snapshot database to query
+        #[clap(value_parser)]
+        database: PathBuf,
+        /// Path relative to the snapshot root
+        #[clap(default_value = ".")]
+        path: String,
+        /// Older snapshot ID; defaults to the snapshot before TO
+        #[clap(long = "from")]
+        from_snapshot_id: Option<i64>,
+        /// Newer snapshot ID; defaults to the latest
+        #[clap(long = "to")]
+        to_snapshot_id: Option<i64>,
+        /// Only return entries whose absolute size change is at least this many bytes
+        #[clap(long, default_value_t = 1)]
+        min_change: u128,
+        /// Only return entries of this kind
+        #[clap(long, value_enum, default_value_t = ExploreKind::All)]
+        kind: ExploreKind,
+        /// Field used to sort results
+        #[clap(long, value_enum, default_value_t = DiffSort::Change)]
+        sort: DiffSort,
+        /// Reverse the default sort order
+        #[clap(long)]
+        reverse: bool,
+        /// Maximum number of entries to return; 0 means unlimited
+        #[clap(long, default_value_t = 50)]
+        limit: usize,
     },
     /// Generate shell completions
     Completions {

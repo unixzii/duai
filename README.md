@@ -162,6 +162,43 @@ dua i
 dua interactive
 ```
 
+### Snapshot Analysis for AI Agents
+
+Use `snapshot` to record a directory tree in a SQLite database, including each
+entry's type, own size, aggregated subtree size, modification time, entry count,
+and metadata error state. Reusing the same database appends a new capture, allowing
+offline exploration and comparison without accessing the original filesystem.
+Paths are stored as shared parent/name nodes instead of repeated full strings, so
+later captures reuse the same compact file tree.
+
+```bash
+# Create the database and its first capture.
+dua snapshot ~/Library --output library.dua
+
+# Append another capture later and list the available snapshot IDs.
+dua snapshot ~/Library --output library.dua
+dua snapshots library.dua
+
+# List the largest direct children in the latest capture.
+dua explore library.dua
+
+# Drill into a directory or inspect an older capture.
+dua explore library.dua Caches --limit 20
+dua explore library.dua Caches/com.example.app --limit 20
+dua explore library.dua Caches --snapshot-id 1
+
+# Show growth from the previous capture to the latest one.
+dua diff library.dua
+dua diff library.dua Caches --kind directory
+```
+
+Paths passed to `explore` and `diff` are relative to the captured root. Directories
+show aggregated subtree size, while the `OWN` column shows the directory entry's
+own size. Queries return only the target's direct children; pass one of those paths
+to the next command to drill down. `diff` defaults to the previous and latest
+captures; use `--from` and `--to` to select exact IDs. All query output is
+human-readable text, and `--format` controls byte units.
+
 ### Development
 
 Please note that all the following assumes a unix system. On Windows, the linux subsystem should do the job.

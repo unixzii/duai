@@ -5,6 +5,7 @@ mod aggregate;
 mod common;
 mod crossdev;
 pub mod inodefilter;
+pub mod snapshot;
 
 pub mod traverse;
 

@@ -141,6 +141,72 @@ fn main() -> Result<()> {
             }
             res
         }
+        Some(Snapshot {
+            path,
+            output,
+            force,
+        }) => {
+            let (created, res) = dua::snapshot::create(&path, &output, force, &walk_options)?;
+            dua::snapshot::write_created(io::stdout().lock(), &created, byte_format)?;
+            res
+        }
+        Some(Snapshots { database }) => {
+            let snapshots = dua::snapshot::list(&database)?;
+            dua::snapshot::write_list(io::stdout().lock(), &snapshots, byte_format)?;
+            return Ok(());
+        }
+        Some(Explore {
+            database,
+            path,
+            snapshot_id,
+            min_size,
+            kind,
+            sort,
+            reverse,
+            limit,
+        }) => {
+            let result = dua::snapshot::explore(
+                &database,
+                dua::snapshot::ExploreOptions {
+                    path: &path,
+                    snapshot_id,
+                    min_size,
+                    kind,
+                    sort,
+                    reverse,
+                    limit,
+                },
+            )?;
+            dua::snapshot::write_explore(io::stdout().lock(), &result, byte_format)?;
+            return Ok(());
+        }
+        Some(Diff {
+            database,
+            path,
+            from_snapshot_id,
+            to_snapshot_id,
+            min_change,
+            kind,
+            sort,
+            reverse,
+            limit,
+        }) => {
+            let result = dua::snapshot::diff(
+                &database,
+                dua::snapshot::DiffOptions {
+                    path: &path,
+                    from_snapshot_id,
+                    to_snapshot_id,
+                    min_change,
+                    kind,
+                    sort,
+                    reverse,
+                    limit,
+                },
+            )?;
+            dua::snapshot::write_diff(io::stdout().lock(), &result, byte_format)?;
+            return Ok(());
+        }
         Some(Completions { shell }) => {
             let mut cmd = options::Args::command();
             let dua = cmd.get_name().to_string();

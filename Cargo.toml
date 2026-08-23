@@ -63,6 +63,7 @@ simplelog = "0.12.1"
 log = "0.4.20"
 log-panics = { version = "2", features = ["with-backtrace"] }
 crossbeam = "0.8"
+rusqlite = { version = "=0.37.0", features = ["bundled"] }
 
 [[bin]]
 name = "dua"
